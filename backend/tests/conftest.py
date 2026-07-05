@@ -13,7 +13,7 @@ from sqlalchemy.pool import StaticPool
 os.environ.setdefault("DATABASE_URL", "sqlite+pysqlite:///:memory:")
 os.environ.setdefault("APP_CORS_ORIGINS", "http://testserver,http://localhost:3000")
 
-from app import database, main, models  # noqa: E402
+from app import database, main, models, seed  # noqa: E402
 
 engine = create_engine(
     "sqlite+pysqlite:///:memory:",
@@ -21,6 +21,12 @@ engine = create_engine(
     poolclass=StaticPool,
 )
 TestingSessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False)
+
+# Use the same in-memory engine for application dependencies and demo seeding in tests.
+database.engine = engine
+database.SessionLocal = TestingSessionLocal
+seed.engine = engine
+seed.SessionLocal = TestingSessionLocal
 
 
 def override_get_db() -> Generator[Session, None, None]:
@@ -38,6 +44,7 @@ main.app.dependency_overrides[database.get_db] = override_get_db
 def reset_database() -> Generator[None, None, None]:
     models.Base.metadata.drop_all(bind=engine)
     models.Base.metadata.create_all(bind=engine)
+    seed.run(force=True)
     yield
     models.Base.metadata.drop_all(bind=engine)
 
