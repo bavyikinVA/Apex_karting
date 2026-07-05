@@ -9,11 +9,23 @@ const SLOT_STATUSES = {
   COMPLETED: "completed",
 };
 
+const EQUIPMENT_OPTIONS = {
+  OWN: "own",
+  RENTAL: "rental",
+};
+
+const BOOKING_STATUSES = {
+  ACTIVE: "active",
+  COMPLETED: "completed",
+  CANCELLED_BY_CLIENT: "cancelled_by_client",
+  CANCELLED_BY_CENTER: "cancelled_by_center",
+};
+
 const mockSlots = [
   {
     id: "slot-001",
-    startAt: "2026-07-10T15:00:00+03:00",
-    durationMinutes: 20,
+    startAt: "2026-07-10T10:00:00+03:00",
+    durationMinutes: 15,
     briefingMinutes: 10,
     track: {
       id: "track-short",
@@ -21,17 +33,14 @@ const mockSlots = [
       type: TRACK_TYPES.SHORT,
       difficulty: "beginner",
       capacityCap: 8,
-      description: "Подходит для новичков и первого знакомства с картингом.",
+      description: "Подходит для новичков, семейных заездов и первого знакомства с картингом.",
     },
-    marshal: {
-      id: "marshal-001",
-      name: "Алексей",
-    },
+    marshal: { id: "marshal-001", name: "Алексей" },
     totalKarts: 8,
-    freeKarts: 4,
-    freeRentalEquipment: 6,
-    price: 1500,
-    rentalEquipmentPrice: 300,
+    freeKarts: 8,
+    freeRentalEquipment: 8,
+    price: 1400,
+    rentalEquipmentPrice: 250,
     address: "г. Воронеж, ул. Окружная, 12",
     meetingPoint: "стойка регистрации у входа на трассу",
     status: SLOT_STATUSES.SCHEDULED,
@@ -39,6 +48,54 @@ const mockSlots = [
   },
   {
     id: "slot-002",
+    startAt: "2026-07-10T12:30:00+03:00",
+    durationMinutes: 15,
+    briefingMinutes: 10,
+    track: {
+      id: "track-short",
+      name: "Короткая трасса",
+      type: TRACK_TYPES.SHORT,
+      difficulty: "beginner",
+      capacityCap: 8,
+      description: "Новичковый формат с ограничением скорости и подробным инструктажем.",
+    },
+    marshal: { id: "marshal-003", name: "Игорь" },
+    totalKarts: 8,
+    freeKarts: 3,
+    freeRentalEquipment: 2,
+    price: 1500,
+    rentalEquipmentPrice: 300,
+    address: "г. Воронеж, ул. Окружная, 12",
+    meetingPoint: "шатёр инструктажа рядом с пит-лейном",
+    status: SLOT_STATUSES.SCHEDULED,
+    cancelReason: null,
+  },
+  {
+    id: "slot-003",
+    startAt: "2026-07-10T15:00:00+03:00",
+    durationMinutes: 20,
+    briefingMinutes: 10,
+    track: {
+      id: "track-long",
+      name: "Длинная трасса",
+      type: TRACK_TYPES.LONG,
+      difficulty: "experienced",
+      capacityCap: 12,
+      description: "Быстрая конфигурация для клиентов, которые уже уверенно управляют картом.",
+    },
+    marshal: { id: "marshal-002", name: "Марина" },
+    totalKarts: 12,
+    freeKarts: 6,
+    freeRentalEquipment: 4,
+    price: 2200,
+    rentalEquipmentPrice: 300,
+    address: "г. Воронеж, ул. Окружная, 12",
+    meetingPoint: "стойка регистрации у входа на трассу",
+    status: SLOT_STATUSES.SCHEDULED,
+    cancelReason: null,
+  },
+  {
+    id: "slot-004",
     startAt: "2026-07-10T18:30:00+03:00",
     durationMinutes: 20,
     briefingMinutes: 10,
@@ -48,16 +105,13 @@ const mockSlots = [
       type: TRACK_TYPES.LONG,
       difficulty: "experienced",
       capacityCap: 12,
-      description: "Более быстрая конфигурация для опытных участников.",
+      description: "Вечерний заезд на длинной трассе для опытных участников.",
     },
-    marshal: {
-      id: "marshal-002",
-      name: "Марина",
-    },
+    marshal: { id: "marshal-004", name: "Денис" },
     totalKarts: 12,
     freeKarts: 0,
     freeRentalEquipment: 2,
-    price: 2200,
+    price: 2300,
     rentalEquipmentPrice: 300,
     address: "г. Воронеж, ул. Окружная, 12",
     meetingPoint: "стойка регистрации у входа на трассу",
@@ -65,8 +119,8 @@ const mockSlots = [
     cancelReason: null,
   },
   {
-    id: "slot-003",
-    startAt: "2026-07-11T12:00:00+03:00",
+    id: "slot-005",
+    startAt: "2026-07-11T11:00:00+03:00",
     durationMinutes: 15,
     briefingMinutes: 10,
     track: {
@@ -75,24 +129,69 @@ const mockSlots = [
       type: TRACK_TYPES.SHORT,
       difficulty: "beginner",
       capacityCap: 8,
-      description: "Спокойный заезд для новичков и семейного формата.",
+      description: "Утренний спокойный заезд для новичков.",
     },
-    marshal: {
-      id: "marshal-003",
-      name: "Игорь",
-    },
+    marshal: { id: "marshal-005", name: "Сергей" },
     totalKarts: 8,
-    freeKarts: 7,
-    freeRentalEquipment: 3,
+    freeKarts: 5,
+    freeRentalEquipment: 5,
     price: 1400,
     rentalEquipmentPrice: 250,
+    address: "г. Воронеж, ул. Окружная, 12",
+    meetingPoint: "зона ожидания рядом с кассой",
+    status: SLOT_STATUSES.SCHEDULED,
+    cancelReason: null,
+  },
+  {
+    id: "slot-006",
+    startAt: "2026-07-11T16:00:00+03:00",
+    durationMinutes: 20,
+    briefingMinutes: 10,
+    track: {
+      id: "track-long",
+      name: "Длинная трасса",
+      type: TRACK_TYPES.LONG,
+      difficulty: "experienced",
+      capacityCap: 12,
+      description: "Дневной заезд на полной конфигурации трассы.",
+    },
+    marshal: { id: "marshal-001", name: "Алексей" },
+    totalKarts: 12,
+    freeKarts: 9,
+    freeRentalEquipment: 1,
+    price: 2200,
+    rentalEquipmentPrice: 300,
+    address: "г. Воронеж, ул. Окружная, 12",
+    meetingPoint: "стойка регистрации у входа на трассу",
+    status: SLOT_STATUSES.SCHEDULED,
+    cancelReason: null,
+  },
+  {
+    id: "slot-007",
+    startAt: "2026-07-12T13:00:00+03:00",
+    durationMinutes: 15,
+    briefingMinutes: 10,
+    track: {
+      id: "track-short",
+      name: "Короткая трасса",
+      type: TRACK_TYPES.SHORT,
+      difficulty: "beginner",
+      capacityCap: 8,
+      description: "Заезд с мягким темпом и усиленным контролем маршала.",
+    },
+    marshal: { id: "marshal-003", name: "Игорь" },
+    totalKarts: 8,
+    freeKarts: 1,
+    freeRentalEquipment: 0,
+    price: 1500,
+    rentalEquipmentPrice: 300,
     address: "г. Воронеж, ул. Окружная, 12",
     meetingPoint: "шатёр инструктажа рядом с пит-лейном",
     status: SLOT_STATUSES.SCHEDULED,
     cancelReason: null,
   },
   {
-    id: "slot-004",
+    id: "slot-008",
     startAt: "2026-07-12T19:00:00+03:00",
     durationMinutes: 20,
     briefingMinutes: 10,
@@ -102,12 +201,9 @@ const mockSlots = [
       type: TRACK_TYPES.LONG,
       difficulty: "experienced",
       capacityCap: 12,
-      description: "Динамичный заезд для тех, кто уже катался раньше.",
+      description: "Вечерний быстрый заезд для опытных клиентов.",
     },
-    marshal: {
-      id: "marshal-004",
-      name: "Денис",
-    },
+    marshal: { id: "marshal-004", name: "Денис" },
     totalKarts: 12,
     freeKarts: 5,
     freeRentalEquipment: 5,
@@ -117,6 +213,102 @@ const mockSlots = [
     meetingPoint: "стойка регистрации у входа на трассу",
     status: SLOT_STATUSES.CANCELLED,
     cancelReason: "Сильный дождь, трасса небезопасна",
+  },
+  {
+    id: "slot-009",
+    startAt: "2026-07-13T14:00:00+03:00",
+    durationMinutes: 15,
+    briefingMinutes: 10,
+    track: {
+      id: "track-short",
+      name: "Короткая трасса",
+      type: TRACK_TYPES.SHORT,
+      difficulty: "beginner",
+      capacityCap: 8,
+      description: "Будний заезд для первого опыта и спокойной практики.",
+    },
+    marshal: { id: "marshal-002", name: "Марина" },
+    totalKarts: 8,
+    freeKarts: 6,
+    freeRentalEquipment: 6,
+    price: 1300,
+    rentalEquipmentPrice: 250,
+    address: "г. Воронеж, ул. Окружная, 12",
+    meetingPoint: "зона ожидания рядом с кассой",
+    status: SLOT_STATUSES.SCHEDULED,
+    cancelReason: null,
+  },
+  {
+    id: "slot-010",
+    startAt: "2026-07-14T17:30:00+03:00",
+    durationMinutes: 20,
+    briefingMinutes: 10,
+    track: {
+      id: "track-long",
+      name: "Длинная трасса",
+      type: TRACK_TYPES.LONG,
+      difficulty: "experienced",
+      capacityCap: 12,
+      description: "Заезд для тех, кто хочет проехать полную конфигурацию трассы.",
+    },
+    marshal: { id: "marshal-005", name: "Сергей" },
+    totalKarts: 12,
+    freeKarts: 10,
+    freeRentalEquipment: 7,
+    price: 2100,
+    rentalEquipmentPrice: 300,
+    address: "г. Воронеж, ул. Окружная, 12",
+    meetingPoint: "стойка регистрации у входа на трассу",
+    status: SLOT_STATUSES.SCHEDULED,
+    cancelReason: null,
+  },
+  {
+    id: "slot-011",
+    startAt: "2026-07-15T20:00:00+03:00",
+    durationMinutes: 20,
+    briefingMinutes: 10,
+    track: {
+      id: "track-long",
+      name: "Длинная трасса",
+      type: TRACK_TYPES.LONG,
+      difficulty: "experienced",
+      capacityCap: 12,
+      description: "Поздний заезд для опытных клиентов.",
+    },
+    marshal: { id: "marshal-001", name: "Алексей" },
+    totalKarts: 12,
+    freeKarts: 4,
+    freeRentalEquipment: 4,
+    price: 2400,
+    rentalEquipmentPrice: 300,
+    address: "г. Воронеж, ул. Окружная, 12",
+    meetingPoint: "стойка регистрации у входа на трассу",
+    status: SLOT_STATUSES.SCHEDULED,
+    cancelReason: null,
+  },
+  {
+    id: "slot-012",
+    startAt: "2026-07-16T12:00:00+03:00",
+    durationMinutes: 15,
+    briefingMinutes: 10,
+    track: {
+      id: "track-short",
+      name: "Короткая трасса",
+      type: TRACK_TYPES.SHORT,
+      difficulty: "beginner",
+      capacityCap: 8,
+      description: "Заезд для новичков с подробным инструктажем.",
+    },
+    marshal: { id: "marshal-003", name: "Игорь" },
+    totalKarts: 8,
+    freeKarts: 0,
+    freeRentalEquipment: 0,
+    price: 1500,
+    rentalEquipmentPrice: 250,
+    address: "г. Воронеж, ул. Окружная, 12",
+    meetingPoint: "шатёр инструктажа рядом с пит-лейном",
+    status: SLOT_STATUSES.SCHEDULED,
+    cancelReason: null,
   },
 ];
 
@@ -176,6 +368,117 @@ function getSlotStatusType(slot) {
   return "success";
 }
 
+function validateBookingForm(slot, formData) {
+  const errors = {};
+
+  const customerName = formData.customerName.trim();
+  const customerPhone = formData.customerPhone.trim();
+  const participantsCount = Number(formData.participantsCount);
+  const equipmentOption = formData.equipmentOption;
+
+  if (!customerName) {
+    errors.customerName = "Введите имя";
+  }
+
+  if (!customerPhone) {
+    errors.customerPhone = "Введите телефон";
+  } else if (!isValidPhone(customerPhone)) {
+    errors.customerPhone = "Телефон должен содержать 10–11 цифр";
+  }
+
+  if (!Number.isInteger(participantsCount) || participantsCount < 1) {
+    errors.participantsCount = "Количество участников должно быть не меньше 1";
+  } else if (participantsCount > slot.freeKarts) {
+    errors.participantsCount = `На этот заезд осталось мест: ${slot.freeKarts}`;
+  }
+
+  if (!equipmentOption) {
+    errors.equipmentOption = "Выберите вариант экипировки";
+  }
+
+  if (
+    equipmentOption === EQUIPMENT_OPTIONS.RENTAL &&
+    participantsCount > slot.freeRentalEquipment
+  ) {
+    errors.equipmentOption = `Прокатной экипировки осталось комплектов: ${slot.freeRentalEquipment}`;
+  }
+
+  if (slot.status === SLOT_STATUSES.CANCELLED) {
+    errors.slot = "Этот заезд отменён центром";
+  }
+
+  if (slot.freeKarts <= 0) {
+    errors.slot = "Места на этот заезд закончились";
+  }
+
+  return errors;
+}
+
+function isValidPhone(phone) {
+  const digits = phone.replace(/\D/g, "");
+  return digits.length === 10 || digits.length === 11;
+}
+
+function hasValidationErrors(errors) {
+  return Object.keys(errors).length > 0;
+}
+
+function calculateBookingTotal(slot, participantsCount, equipmentOption) {
+  const baseTotal = slot.price * participantsCount;
+
+  if (equipmentOption === EQUIPMENT_OPTIONS.RENTAL) {
+    return baseTotal + slot.rentalEquipmentPrice * participantsCount;
+  }
+
+  return baseTotal;
+}
+
+function createBooking(slot, formData) {
+  const participantsCount = Number(formData.participantsCount);
+  const equipmentOption = formData.equipmentOption;
+
+  return {
+    id: `booking-${Date.now()}`,
+    code: generateBookingCode(),
+    slotId: slot.id,
+    customerName: formData.customerName.trim(),
+    customerPhone: formData.customerPhone.trim(),
+    participantsCount,
+    equipmentOption,
+    priceTotal: calculateBookingTotal(slot, participantsCount, equipmentOption),
+    status: BOOKING_STATUSES.ACTIVE,
+    createdAt: new Date().toISOString(),
+    cancelledAt: null,
+    cancelReason: null,
+    slotSnapshot: {
+      startAt: slot.startAt,
+      trackName: slot.track.name,
+      trackType: slot.track.type,
+      marshalName: slot.marshal.name,
+      address: slot.address,
+      meetingPoint: slot.meetingPoint,
+    },
+  };
+}
+
+function applyBookingToSlot(slot, booking) {
+  const rentalCount =
+    booking.equipmentOption === EQUIPMENT_OPTIONS.RENTAL
+      ? booking.participantsCount
+      : 0;
+
+  return {
+    ...slot,
+    freeKarts: slot.freeKarts - booking.participantsCount,
+    freeRentalEquipment: slot.freeRentalEquipment - rentalCount,
+  };
+}
+
+function generateBookingCode() {
+  const number = Math.floor(100000 + Math.random() * 900000);
+  return `APX-${number}`;
+}
+
 function formatPrice(value) {
   return `${value.toLocaleString("ru-RU")} ₽`;
 }
@@ -207,4 +510,13 @@ function getTrackTypeLabel(trackType) {
   };
 
   return labels[trackType] || trackType;
+}
+
+function getEquipmentLabel(equipmentOption) {
+  const labels = {
+    own: "своя экипировка",
+    rental: "прокатная экипировка",
+  };
+
+  return labels[equipmentOption] || equipmentOption;
 }

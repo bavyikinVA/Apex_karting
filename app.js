@@ -1,5 +1,6 @@
 const state = {
   slots: mockSlots,
+  bookings: [],
   filters: {
     date: "",
     trackType: "all",
@@ -16,6 +17,21 @@ const elements = {
   slotsList: document.getElementById("slotsList"),
   slotsCounter: document.getElementById("slotsCounter"),
   slotDetails: document.getElementById("slotDetails"),
+
+  bookingPanel: document.getElementById("bookingPanel"),
+  bookingForm: document.getElementById("bookingForm"),
+  bookingSlotSummary: document.getElementById("bookingSlotSummary"),
+  customerNameInput: document.getElementById("customerNameInput"),
+  customerPhoneInput: document.getElementById("customerPhoneInput"),
+  participantsCountInput: document.getElementById("participantsCountInput"),
+  bookingTotal: document.getElementById("bookingTotal"),
+  bookingSuccess: document.getElementById("bookingSuccess"),
+
+  customerNameError: document.getElementById("customerNameError"),
+  customerPhoneError: document.getElementById("customerPhoneError"),
+  participantsCountError: document.getElementById("participantsCountError"),
+  equipmentOptionError: document.getElementById("equipmentOptionError"),
+  slotError: document.getElementById("slotError"),
 };
 
 function initApp() {
@@ -27,18 +43,21 @@ function bindEvents() {
   elements.dateFilter.addEventListener("change", (event) => {
     state.filters.date = event.target.value;
     state.selectedSlotId = null;
+    hideBookingPanel();
     render();
   });
 
   elements.trackFilter.addEventListener("change", (event) => {
     state.filters.trackType = event.target.value;
     state.selectedSlotId = null;
+    hideBookingPanel();
     render();
   });
 
   elements.availableOnlyFilter.addEventListener("change", (event) => {
     state.filters.onlyAvailable = event.target.checked;
     state.selectedSlotId = null;
+    hideBookingPanel();
     render();
   });
 
@@ -55,8 +74,19 @@ function bindEvents() {
     elements.trackFilter.value = "all";
     elements.availableOnlyFilter.checked = false;
 
+    hideBookingPanel();
     render();
   });
+
+  elements.bookingForm.addEventListener("submit", handleBookingSubmit);
+
+  elements.participantsCountInput.addEventListener("input", updateBookingTotal);
+
+  document
+    .querySelectorAll('input[name="equipmentOption"]')
+    .forEach((input) => {
+      input.addEventListener("change", updateBookingTotal);
+    });
 }
 
 function render() {
@@ -92,6 +122,7 @@ function renderSlotsList(slots) {
   document.querySelectorAll("[data-slot-id]").forEach((button) => {
     button.addEventListener("click", () => {
       state.selectedSlotId = button.dataset.slotId;
+      hideBookingPanel();
       renderSlotDetails();
 
       elements.slotDetails.scrollIntoView({
@@ -163,7 +194,7 @@ function createSlotCardMarkup(slot) {
 }
 
 function renderSlotDetails() {
-  const slot = state.slots.find((item) => item.id === state.selectedSlotId);
+  const slot = getSelectedSlot();
 
   if (!slot) {
     elements.slotDetails.classList.add("hidden");
@@ -230,7 +261,169 @@ function renderSlotDetails() {
         ? `<p class="badge danger">Причина отмены: ${slot.cancelReason}</p>`
         : ""
     }
+
+    ${
+      isSlotAvailable(slot)
+        ? `<button id="openBookingButton" class="primary-button" type="button">Забронировать</button>`
+        : ""
+    }
   `;
+
+  const openBookingButton = document.getElementById("openBookingButton");
+
+  if (openBookingButton) {
+    openBookingButton.addEventListener("click", () => {
+      showBookingPanel(slot);
+    });
+  }
+}
+
+function showBookingPanel(slot) {
+  elements.bookingPanel.classList.remove("hidden");
+  elements.bookingSuccess.classList.add("hidden");
+  elements.bookingSuccess.innerHTML = "";
+
+  clearBookingErrors();
+
+  elements.bookingForm.reset();
+  elements.participantsCountInput.value = 1;
+
+  elements.bookingSlotSummary.textContent = `${slot.track.name} · ${formatDateTime(slot.startAt)} · свободно мест: ${slot.freeKarts}`;
+
+  updateBookingTotal();
+
+  elements.bookingPanel.scrollIntoView({
+    behavior: "smooth",
+    block: "start",
+  });
+}
+
+function hideBookingPanel() {
+  elements.bookingPanel.classList.add("hidden");
+  elements.bookingSuccess.classList.add("hidden");
+  elements.bookingSuccess.innerHTML = "";
+}
+
+function handleBookingSubmit(event) {
+  event.preventDefault();
+
+  const slot = getSelectedSlot();
+
+  if (!slot) {
+    return;
+  }
+
+  const formData = getBookingFormData();
+  const errors = validateBookingForm(slot, formData);
+
+  renderBookingErrors(errors);
+
+  if (hasValidationErrors(errors)) {
+    return;
+  }
+
+  const booking = createBooking(slot, formData);
+
+  state.bookings.push(booking);
+
+  state.slots = state.slots.map((item) => {
+    if (item.id !== slot.id) {
+      return item;
+    }
+
+    return applyBookingToSlot(item, booking);
+  });
+
+  state.selectedSlotId = slot.id;
+
+  elements.bookingPanel.classList.add("hidden");
+  renderBookingSuccess(booking);
+  render();
+}
+
+function getBookingFormData() {
+  const equipmentOptionInput = document.querySelector(
+    'input[name="equipmentOption"]:checked'
+  );
+
+  return {
+    customerName: elements.customerNameInput.value,
+    customerPhone: elements.customerPhoneInput.value,
+    participantsCount: elements.participantsCountInput.value,
+    equipmentOption: equipmentOptionInput ? equipmentOptionInput.value : "",
+  };
+}
+
+function renderBookingErrors(errors) {
+  clearBookingErrors();
+
+  elements.customerNameError.textContent = errors.customerName || "";
+  elements.customerPhoneError.textContent = errors.customerPhone || "";
+  elements.participantsCountError.textContent = errors.participantsCount || "";
+  elements.equipmentOptionError.textContent = errors.equipmentOption || "";
+  elements.slotError.textContent = errors.slot || "";
+}
+
+function clearBookingErrors() {
+  elements.customerNameError.textContent = "";
+  elements.customerPhoneError.textContent = "";
+  elements.participantsCountError.textContent = "";
+  elements.equipmentOptionError.textContent = "";
+  elements.slotError.textContent = "";
+}
+
+function updateBookingTotal() {
+  const slot = getSelectedSlot();
+
+  if (!slot || elements.bookingPanel.classList.contains("hidden")) {
+    return;
+  }
+
+  const formData = getBookingFormData();
+  const participantsCount = Number(formData.participantsCount);
+
+  if (!Number.isInteger(participantsCount) || participantsCount < 1) {
+    elements.bookingTotal.textContent = "Итоговая стоимость появится после выбора количества участников";
+    return;
+  }
+
+  const total = calculateBookingTotal(
+    slot,
+    participantsCount,
+    formData.equipmentOption
+  );
+
+  elements.bookingTotal.textContent = `Итого: ${formatPrice(total)}`;
+}
+
+function renderBookingSuccess(booking) {
+  elements.bookingSuccess.classList.remove("hidden");
+
+  elements.bookingSuccess.innerHTML = `
+    <h2>Бронь создана</h2>
+    <p>
+      Код брони:
+      <span class="success-code">${booking.code}</span>
+    </p>
+    <p>
+      ${booking.slotSnapshot.trackName} · ${formatDateTime(booking.slotSnapshot.startAt)}<br />
+      Участников: ${booking.participantsCount}<br />
+      Экипировка: ${getEquipmentLabel(booking.equipmentOption)}<br />
+      Итого: ${formatPrice(booking.priceTotal)}
+    </p>
+    <p class="muted">
+      Оплата производится на месте: наличными или переводом.
+    </p>
+  `;
+
+  elements.bookingSuccess.scrollIntoView({
+    behavior: "smooth",
+    block: "start",
+  });
+}
+
+function getSelectedSlot() {
+  return state.slots.find((item) => item.id === state.selectedSlotId);
 }
 
 initApp();

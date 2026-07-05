@@ -58,6 +58,60 @@
     <section id="slotsList" class="slots-list" aria-live="polite"></section>
 
     <section id="slotDetails" class="panel details-panel hidden" aria-live="polite"></section>
+    <section id="bookingPanel" class="panel booking-panel hidden" aria-live="polite">
+    <div class="section-header">
+      <div>
+        <h2>Бронирование</h2>
+        <p id="bookingSlotSummary" class="muted"></p>
+      </div>
+    </div>
+
+    <form id="bookingForm" class="booking-form" novalidate>
+      <label class="field">
+        <span>Имя</span>
+        <input id="customerNameInput" type="text" placeholder="Например, Иван" />
+        <small id="customerNameError" class="error-text"></small>
+      </label>
+
+      <label class="field">
+        <span>Телефон</span>
+        <input id="customerPhoneInput" type="tel" placeholder="+7 900 123-45-67" />
+        <small id="customerPhoneError" class="error-text"></small>
+      </label>
+
+      <label class="field">
+        <span>Количество участников</span>
+        <input id="participantsCountInput" type="number" min="1" value="1" />
+        <small id="participantsCountError" class="error-text"></small>
+      </label>
+
+      <fieldset class="equipment-fieldset">
+        <legend>Экипировка</legend>
+
+        <label class="radio-field">
+          <input type="radio" name="equipmentOption" value="own" checked />
+          <span>Своя экипировка</span>
+        </label>
+
+        <label class="radio-field">
+          <input type="radio" name="equipmentOption" value="rental" />
+          <span>Нужна прокатная экипировка</span>
+        </label>
+
+        <small id="equipmentOptionError" class="error-text"></small>
+      </fieldset>
+
+      <div id="bookingTotal" class="booking-total"></div>
+
+      <small id="slotError" class="error-text"></small>
+
+      <button class="primary-button" type="submit">
+        Подтвердить бронь
+      </button>
+    </form>
+</section>
+
+<section id="bookingSuccess" class="panel success-panel hidden" aria-live="polite"></section>
   </main>
 
   <script src="core.js"></script>
