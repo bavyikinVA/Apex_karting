@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>APEX Karting — запись на заезды</title>
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="app">
+    <header class="app-header">
+      <p class="app-label">Картинг-центр</p>
+      <h1>APEX Karting</h1>
+      <p class="app-description">
+        Выберите удобный заезд, трассу и забронируйте место.
+      </p>
+    </header>
+
+    <section class="panel filters-panel" aria-labelledby="filters-title">
+      <div class="section-header">
+        <h2 id="filters-title">Фильтры</h2>
+        <button class="link-button" id="resetFiltersButton" type="button">
+          Сбросить
+        </button>
+      </div>
+
+      <div class="filters-grid">
+        <label class="field">
+          <span>Дата</span>
+          <input id="dateFilter" type="date" />
+        </label>
+
+        <label class="field">
+          <span>Трасса</span>
+          <select id="trackFilter">
+            <option value="all">Все трассы</option>
+            <option value="short">Короткая</option>
+            <option value="long">Длинная</option>
+          </select>
+        </label>
+
+        <label class="checkbox-field">
+          <input id="availableOnlyFilter" type="checkbox" />
+          <span>Только со свободными местами</span>
+        </label>
+      </div>
+    </section>
+
+    <section class="section-header slots-header">
+      <div>
+        <h2>Ближайшие заезды</h2>
+        <p id="slotsCounter" class="muted"></p>
+      </div>
+    </section>
+
+    <section id="slotsList" class="slots-list" aria-live="polite"></section>
+
+    <section id="slotDetails" class="panel details-panel hidden" aria-live="polite"></section>
+  </main>
+
+  <script src="core.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,295 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f4f5f7;
+  color: #1f2933;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+.app {
+  width: min(100%, 960px);
+  margin: 0 auto;
+  padding: 20px;
+}
+
+.app-header {
+  padding: 28px 0 20px;
+}
+
+.app-label {
+  margin: 0 0 8px;
+  font-size: 14px;
+  color: #687385;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.app-header h1 {
+  margin: 0;
+  font-size: 36px;
+  line-height: 1.1;
+}
+
+.app-description {
+  max-width: 620px;
+  margin: 12px 0 0;
+  color: #52606d;
+  line-height: 1.5;
+}
+
+.panel {
+  background: #ffffff;
+  border: 1px solid #d9e2ec;
+  border-radius: 20px;
+  padding: 20px;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.05);
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.section-header h2 {
+  margin: 0;
+  font-size: 22px;
+}
+
+.filters-panel {
+  margin-bottom: 24px;
+}
+
+.filters-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 16px;
+  margin-top: 18px;
+  align-items: end;
+}
+
+.field {
+  display: grid;
+  gap: 8px;
+}
+
+.field span,
+.checkbox-field span {
+  color: #52606d;
+  font-size: 14px;
+}
+
+.field input,
+.field select {
+  min-height: 44px;
+  border: 1px solid #bcccdc;
+  border-radius: 12px;
+  padding: 0 12px;
+  background: #ffffff;
+}
+
+.checkbox-field {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #52606d;
+}
+
+.checkbox-field input {
+  width: 18px;
+  height: 18px;
+}
+
+.link-button {
+  border: none;
+  background: transparent;
+  color: #2563eb;
+  cursor: pointer;
+  padding: 8px;
+}
+
+.link-button:hover {
+  text-decoration: underline;
+}
+
+.slots-header {
+  margin-bottom: 12px;
+}
+
+.muted {
+  margin: 4px 0 0;
+  color: #687385;
+}
+
+.slots-list {
+  display: grid;
+  gap: 16px;
+}
+
+.slot-card {
+  background: #ffffff;
+  border: 1px solid #d9e2ec;
+  border-radius: 20px;
+  padding: 18px;
+  display: grid;
+  gap: 14px;
+}
+
+.slot-card.cancelled,
+.slot-card.full {
+  opacity: 0.74;
+}
+
+.slot-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.slot-title {
+  margin: 0 0 6px;
+  font-size: 20px;
+}
+
+.slot-meta {
+  margin: 0;
+  color: #52606d;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: #e0f2fe;
+  color: #075985;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.badge.warning {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.badge.danger {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.slot-info {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+.info-item {
+  background: #f8fafc;
+  border-radius: 14px;
+  padding: 12px;
+}
+
+.info-label {
+  display: block;
+  color: #687385;
+  font-size: 13px;
+  margin-bottom: 4px;
+}
+
+.info-value {
+  font-weight: 700;
+}
+
+.slot-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.primary-button {
+  min-height: 44px;
+  border: none;
+  border-radius: 12px;
+  padding: 0 18px;
+  background: #111827;
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.primary-button:disabled {
+  background: #9aa5b1;
+  cursor: not-allowed;
+}
+
+.empty-state {
+  background: #ffffff;
+  border: 1px dashed #bcccdc;
+  border-radius: 20px;
+  padding: 28px;
+  text-align: center;
+  color: #52606d;
+}
+
+.details-panel {
+  margin-top: 20px;
+}
+
+.details-panel h2 {
+  margin-top: 0;
+}
+
+.details-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+
+.hidden {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  .app {
+    padding: 16px;
+  }
+
+  .app-header h1 {
+    font-size: 30px;
+  }
+
+  .filters-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .slot-top {
+    display: grid;
+  }
+
+  .slot-info {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .slot-actions {
+    justify-content: stretch;
+  }
+
+  .primary-button {
+    width: 100%;
+  }
+
+  .details-grid {
+    grid-template-columns: 1fr;
+  }
+}
