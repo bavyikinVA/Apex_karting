@@ -4,7 +4,12 @@
   "description": "MVP клиентского приложения для записи на заезды картинг-центра Апекс",
   "scripts": {
     "start": "npx serve .",
-    "test": "node --test tests/core.test.js"
+    "test": "node --test tests/core.test.js",
+    "compose:up": "docker compose up -d --build",
+    "compose:down": "docker compose down",
+    "compose:clean": "docker compose down -v",
+    "compose:logs": "docker compose logs -f",
+    "compose:migrate": "docker compose exec api alembic -c /app/alembic.ini upgrade head"
   },
   "devDependencies": {}
 }

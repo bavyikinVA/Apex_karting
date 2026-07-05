@@ -3,67 +3,168 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
   <title>APEX Karting — запись на заезды</title>
-
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <main class="app">
-    <header class="app-header">
-      <p class="app-label">Картинг-центр</p>
-      <h1>APEX Karting</h1>
+    <header class="hero">
+      <nav class="top-nav" aria-label="Главная навигация">
+        <div class="brand-mark">APEX</div>
+        <div class="tabs" role="tablist" aria-label="Разделы приложения">
+          <button class="tab-button active" type="button" data-view="slots">Заезды</button>
+          <button class="tab-button" type="button" data-view="bookings">Мои брони</button>
+          <button class="tab-button" type="button" data-view="profile">Профиль</button>
+        </div>
+      </nav>
+
+      <p class="app-label">Картинг-центр на открытой трассе</p>
+      <h1>Запись на картинг за пару касаний</h1>
       <p class="app-description">
-        Выберите удобный заезд, трассу и забронируйте место.
+        Смотрите свободные заезды, выбирайте трассу и оформляйте бронь с прозрачной стоимостью и понятным статусом.
       </p>
+      <div class="hero-metrics" aria-label="Преимущества">
+        <span>14 картов</span>
+        <span>2 конфигурации трассы</span>
+        <span>15–20 минут заезд</span>
+      </div>
     </header>
 
-    <section class="panel filters-panel" aria-labelledby="filters-title">
-      <div class="section-header">
-        <h2 id="filters-title">Фильтры</h2>
-        <button class="link-button" id="resetFiltersButton" type="button">
-          Сбросить
-        </button>
-      </div>
+    <section id="slotsView" class="view active-view">
+      <section class="panel filters-panel" aria-labelledby="filters-title">
+        <div class="section-header">
+          <div>
+            <h2 id="filters-title">Фильтры</h2>
+            <p class="muted">Подберите удобный день, формат трассы и свободные места.</p>
+          </div>
+          <button class="link-button" id="resetFiltersButton" type="button">Сбросить</button>
+        </div>
 
-      <div class="filters-grid">
-        <label class="field">
-          <span>Дата</span>
-          <input id="dateFilter" type="date" />
-        </label>
+        <div class="filters-grid">
+          <label class="field">
+            <span>Дата</span>
+            <input id="dateFilter" type="date" />
+          </label>
 
-        <label class="field">
-          <span>Трасса</span>
-          <select id="trackFilter">
-            <option value="all">Все трассы</option>
-            <option value="short">Короткая</option>
-            <option value="long">Длинная</option>
-          </select>
-        </label>
+          <label class="field">
+            <span>Трасса</span>
+            <select id="trackFilter">
+              <option value="all">Все трассы</option>
+              <option value="short">Короткая</option>
+              <option value="long">Длинная</option>
+            </select>
+          </label>
 
-        <label class="checkbox-field">
-          <input id="availableOnlyFilter" type="checkbox" />
-          <span>Только со свободными местами</span>
-        </label>
-      </div>
+          <label class="checkbox-field">
+            <input id="availableOnlyFilter" type="checkbox" />
+            <span>Только со свободными местами</span>
+          </label>
+        </div>
+      </section>
+
+      <section class="section-header slots-header">
+        <div>
+          <h2>Ближайшие заезды</h2>
+          <p id="slotsCounter" class="muted"></p>
+        </div>
+      </section>
+
+      <section id="slotsList" class="slots-list" aria-live="polite"></section>
+      <section id="slotDetails" class="panel details-panel hidden" aria-live="polite"></section>
     </section>
 
-    <section class="section-header slots-header">
-      <div>
-        <h2>Ближайшие заезды</h2>
-        <p id="slotsCounter" class="muted"></p>
-      </div>
+    <section id="bookingsView" class="view">
+      <section class="section-header bookings-header">
+        <div>
+          <h2>Мои бронирования</h2>
+          <p class="muted">Активные, отменённые и завершённые заезды.</p>
+        </div>
+        <button id="resetDemoButton" class="secondary-button" type="button">Сбросить demo-данные</button>
+      </section>
+      <section id="bookingsList" class="bookings-list" aria-live="polite"></section>
     </section>
 
-    <section id="slotsList" class="slots-list" aria-live="polite"></section>
+    <section id="profileView" class="view">
+      <section class="section-header bookings-header">
+        <div>
+          <h2>Профиль</h2>
+          <p class="muted">Ваши данные, бронирования и история заездов.</p>
+        </div>
+      </section>
 
-    <section id="slotDetails" class="panel details-panel hidden" aria-live="polite"></section>
-    <section id="bookingPanel" class="panel booking-panel hidden" aria-live="polite">
+      <section id="authPanel" class="panel profile-panel">
+        <div class="profile-card-header">
+          <div class="profile-avatar">AP</div>
+          <div>
+            <h3>Войти по телефону</h3>
+            <p class="muted">Demo-код подтверждения: <strong>1111</strong></p>
+          </div>
+        </div>
+
+        <div class="profile-form">
+          <label class="field">
+            <span>Телефон</span>
+            <input id="loginPhoneInput" type="tel" inputmode="tel" value="+7" autocomplete="tel" />
+            <small id="loginPhoneError" class="error-text"></small>
+          </label>
+
+          <label class="field">
+            <span>Имя</span>
+            <input id="loginNameInput" type="text" placeholder="Например, Иван" autocomplete="name" />
+          </label>
+
+          <div class="auth-code-row">
+            <label class="field">
+              <span>Код</span>
+              <input id="loginCodeInput" type="text" inputmode="numeric" maxlength="4" placeholder="1111" />
+              <small id="loginCodeError" class="error-text"></small>
+            </label>
+            <button id="requestCodeButton" class="secondary-button" type="button">Получить код</button>
+          </div>
+
+          <button id="confirmLoginButton" class="primary-button" type="button">Войти</button>
+        </div>
+      </section>
+
+      <section id="profilePanel" class="panel profile-panel hidden">
+        <div class="profile-card-header">
+          <div class="profile-avatar">AP</div>
+          <div>
+            <p class="app-label">Личный кабинет</p>
+            <h3 id="profileName">Клиент</h3>
+            <p id="profilePhone" class="muted"></p>
+          </div>
+        </div>
+
+        <div class="profile-stats">
+          <div class="info-item"><span class="info-label">Активные брони</span><span id="profileActiveCount" class="info-value">0</span></div>
+          <div class="info-item"><span class="info-label">Всего броней</span><span id="profileTotalCount" class="info-value">0</span></div>
+          <div class="info-item"><span class="info-label">Формат записи</span><span class="info-value">онлайн</span></div>
+        </div>
+
+        <div class="profile-form">
+          <label class="field">
+            <span>Имя в профиле</span>
+            <input id="profileNameInput" type="text" />
+          </label>
+          <div class="profile-actions">
+            <button id="saveProfileButton" class="primary-button" type="button">Сохранить профиль</button>
+            <button id="logoutButton" class="secondary-button" type="button">Выйти</button>
+          </div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <div id="bookingOverlay" class="overlay hidden" aria-hidden="true"></div>
+  <aside id="bookingPanel" class="bottom-sheet hidden" aria-live="polite" aria-label="Бронирование">
+    <div class="sheet-handle"></div>
     <div class="section-header">
       <div>
         <h2>Бронирование</h2>
         <p id="bookingSlotSummary" class="muted"></p>
       </div>
+      <button id="closeBookingButton" class="icon-button" type="button" aria-label="Закрыть">×</button>
     </div>
 
     <form id="bookingForm" class="booking-form" novalidate>
@@ -75,7 +176,7 @@
 
       <label class="field">
         <span>Телефон</span>
-        <input id="customerPhoneInput" type="tel" placeholder="+7 900 123-45-67" />
+        <input id="customerPhoneInput" type="tel" inputmode="tel" value="+7" autocomplete="tel" />
         <small id="customerPhoneError" class="error-text"></small>
       </label>
 
@@ -87,43 +188,23 @@
 
       <fieldset class="equipment-fieldset">
         <legend>Экипировка</legend>
-
-        <label class="radio-field">
-          <input type="radio" name="equipmentOption" value="own" checked />
-          <span>Своя экипировка</span>
-        </label>
-
-        <label class="radio-field">
-          <input type="radio" name="equipmentOption" value="rental" />
-          <span>Нужна прокатная экипировка</span>
-        </label>
-
+        <label class="radio-field"><input type="radio" name="equipmentOption" value="own" checked /><span>Своя экипировка</span></label>
+        <label class="radio-field"><input type="radio" name="equipmentOption" value="rental" /><span>Нужна прокатная экипировка</span></label>
         <small id="equipmentOptionError" class="error-text"></small>
       </fieldset>
 
       <div id="bookingTotal" class="booking-total"></div>
-
       <small id="slotError" class="error-text"></small>
-
-      <button class="primary-button" type="submit">
-        Подтвердить бронь
-      </button>
+      <button id="submitBookingButton" class="primary-button sticky-submit" type="submit">Подтвердить бронь</button>
     </form>
-</section>
+  </aside>
 
-<section id="bookingSuccess" class="panel success-panel hidden" aria-live="polite"></section>
-
-<section class="section-header bookings-header">
-  <div>
-    <h2>Мои бронирования</h2>
-    <p class="muted">Здесь появятся созданные брони</p>
-  </div>
-</section>
-
-<section id="bookingsList" class="bookings-list" aria-live="polite"></section>
-  </main>
+  <section id="bookingSuccess" class="toast hidden" aria-live="polite"></section>
 
   <script src="core.js"></script>
+  <script src="storage.js"></script>
+  <script src="icons.js"></script>
+  <script src="api.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
