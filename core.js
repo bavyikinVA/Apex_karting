@@ -474,6 +474,83 @@ function applyBookingToSlot(slot, booking) {
   };
 }
 
+function canCancelBooking(booking, now = new Date()) {
+  if (booking.status !== BOOKING_STATUSES.ACTIVE) {
+    return false;
+  }
+
+  const startDate = new Date(booking.slotSnapshot.startAt);
+  const diffMs = startDate - now;
+  const diffMinutes = diffMs / 1000 / 60;
+
+  return diffMinutes >= 30;
+}
+
+function getCancelForbiddenReason(booking, now = new Date()) {
+  if (booking.status !== BOOKING_STATUSES.ACTIVE) {
+    return "Эта бронь уже не активна";
+  }
+
+  if (!canCancelBooking(booking, now)) {
+    return "До старта осталось меньше 30 минут. Для отмены свяжитесь с картинг-центром";
+  }
+
+  return "";
+}
+
+function cancelBooking(booking) {
+  return {
+    ...booking,
+    status: BOOKING_STATUSES.CANCELLED_BY_CLIENT,
+    cancelledAt: new Date().toISOString(),
+    cancelReason: "Отменено клиентом",
+  };
+}
+
+function restoreSlotAfterBookingCancel(slot, booking) {
+  const rentalCount =
+    booking.equipmentOption === EQUIPMENT_OPTIONS.RENTAL
+      ? booking.participantsCount
+      : 0;
+
+  const maxRentalEquipment = slot.totalRentalEquipment || slot.totalKarts;
+
+  return {
+    ...slot,
+    freeKarts: Math.min(
+      slot.totalKarts,
+      slot.freeKarts + booking.participantsCount
+    ),
+    freeRentalEquipment: Math.min(
+      maxRentalEquipment,
+      slot.freeRentalEquipment + rentalCount
+    ),
+  };
+}
+
+function getBookingStatusLabel(status) {
+  const labels = {
+    active: "Активна",
+    completed: "Завершена",
+    cancelled_by_client: "Отменена клиентом",
+    cancelled_by_center: "Отменена центром",
+  };
+
+  return labels[status] || status;
+}
+
+function getBookingStatusType(status) {
+  if (status === BOOKING_STATUSES.CANCELLED_BY_CLIENT) {
+    return "warning";
+  }
+
+  if (status === BOOKING_STATUSES.CANCELLED_BY_CENTER) {
+    return "danger";
+  }
+
+  return "success";
+}
+
 function generateBookingCode() {
   const number = Math.floor(100000 + Math.random() * 900000);
   return `APX-${number}`;
@@ -518,5 +595,41 @@ function getEquipmentLabel(equipmentOption) {
     rental: "прокатная экипировка",
   };
 
+ 
   return labels[equipmentOption] || equipmentOption;
+}
+
+
+if (typeof module !== "undefined") {
+  module.exports = {
+    TRACK_TYPES,
+    SLOT_STATUSES,
+    EQUIPMENT_OPTIONS,
+    BOOKING_STATUSES,
+    mockSlots,
+    getDateValue,
+    sortSlotsByStart,
+    isSlotAvailable,
+    filterSlots,
+    getSlotStatusLabel,
+    getSlotStatusType,
+    validateBookingForm,
+    isValidPhone,
+    hasValidationErrors,
+    calculateBookingTotal,
+    createBooking,
+    applyBookingToSlot,
+    canCancelBooking,
+    getCancelForbiddenReason,
+    cancelBooking,
+    restoreSlotAfterBookingCancel,
+    getBookingStatusLabel,
+    getBookingStatusType,
+    generateBookingCode,
+    formatPrice,
+    formatDateTime,
+    getDifficultyLabel,
+    getTrackTypeLabel,
+    getEquipmentLabel,
+  };
 }

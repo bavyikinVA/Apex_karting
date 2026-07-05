@@ -27,6 +27,8 @@ const elements = {
   bookingTotal: document.getElementById("bookingTotal"),
   bookingSuccess: document.getElementById("bookingSuccess"),
 
+  bookingsList: document.getElementById("bookingsList"),
+
   customerNameError: document.getElementById("customerNameError"),
   customerPhoneError: document.getElementById("customerPhoneError"),
   participantsCountError: document.getElementById("participantsCountError"),
@@ -95,6 +97,7 @@ function render() {
   renderSlotsCounter(filteredSlots.length);
   renderSlotsList(filteredSlots);
   renderSlotDetails();
+  renderBookingsList();
 }
 
 function renderSlotsCounter(count) {
@@ -383,7 +386,21 @@ function updateBookingTotal() {
   const participantsCount = Number(formData.participantsCount);
 
   if (!Number.isInteger(participantsCount) || participantsCount < 1) {
-    elements.bookingTotal.textContent = "Итоговая стоимость появится после выбора количества участников";
+    elements.bookingTotal.textContent =
+      "Итоговая стоимость появится после выбора количества участников";
+    return;
+  }
+
+  if (participantsCount > slot.freeKarts) {
+    elements.bookingTotal.textContent = `Нельзя забронировать ${participantsCount} мест: свободно только ${slot.freeKarts}`;
+    return;
+  }
+
+  if (
+    formData.equipmentOption === EQUIPMENT_OPTIONS.RENTAL &&
+    participantsCount > slot.freeRentalEquipment
+  ) {
+    elements.bookingTotal.textContent = `Прокатной экипировки осталось комплектов: ${slot.freeRentalEquipment}`;
     return;
   }
 
@@ -420,6 +437,154 @@ function renderBookingSuccess(booking) {
     behavior: "smooth",
     block: "start",
   });
+}
+
+function renderBookingsList() {
+  if (state.bookings.length === 0) {
+    elements.bookingsList.innerHTML = `
+      <div class="empty-state">
+        <h3>У вас пока нет бронирований</h3>
+        <p>Выберите доступный заезд и оформите бронь.</p>
+      </div>
+    `;
+    return;
+  }
+
+  const sortedBookings = [...state.bookings].sort(
+    (a, b) => new Date(a.slotSnapshot.startAt) - new Date(b.slotSnapshot.startAt)
+  );
+
+  elements.bookingsList.innerHTML = sortedBookings
+    .map(createBookingCardMarkup)
+    .join("");
+
+  document.querySelectorAll("[data-cancel-booking-id]").forEach((button) => {
+    button.addEventListener("click", () => {
+      handleCancelBooking(button.dataset.cancelBookingId);
+    });
+  });
+}
+
+function createBookingCardMarkup(booking) {
+  const statusType = getBookingStatusType(booking.status);
+  const isCancelled =
+    booking.status === BOOKING_STATUSES.CANCELLED_BY_CLIENT ||
+    booking.status === BOOKING_STATUSES.CANCELLED_BY_CENTER;
+
+  const cancelAllowed = canCancelBooking(booking);
+  const cancelReason = getCancelForbiddenReason(booking);
+
+  return `
+    <article class="booking-card ${isCancelled ? "cancelled" : ""}">
+      <div class="booking-card-top">
+        <div>
+          <h3>${booking.slotSnapshot.trackName}</h3>
+          <p class="slot-meta">
+            ${formatDateTime(booking.slotSnapshot.startAt)} · код <span class="booking-code">${booking.code}</span>
+          </p>
+        </div>
+
+        <span class="badge ${statusType === "danger" ? "danger" : statusType === "warning" ? "warning" : ""}">
+          ${getBookingStatusLabel(booking.status)}
+        </span>
+      </div>
+
+      <div class="slot-info">
+        <div class="info-item">
+          <span class="info-label">Участники</span>
+          <span class="info-value">${booking.participantsCount}</span>
+        </div>
+
+        <div class="info-item">
+          <span class="info-label">Экипировка</span>
+          <span class="info-value">${getEquipmentLabel(booking.equipmentOption)}</span>
+        </div>
+
+        <div class="info-item">
+          <span class="info-label">Маршал</span>
+          <span class="info-value">${booking.slotSnapshot.marshalName}</span>
+        </div>
+
+        <div class="info-item">
+          <span class="info-label">Итого</span>
+          <span class="info-value">${formatPrice(booking.priceTotal)}</span>
+        </div>
+      </div>
+
+      <p>
+        <strong>Адрес:</strong> ${booking.slotSnapshot.address}<br />
+        <strong>Место сбора:</strong> ${booking.slotSnapshot.meetingPoint}
+      </p>
+
+      ${
+        booking.status === BOOKING_STATUSES.ACTIVE && !cancelAllowed
+          ? `<div class="notice">${cancelReason}</div>`
+          : ""
+      }
+
+      ${
+        booking.status === BOOKING_STATUSES.CANCELLED_BY_CLIENT
+          ? `<div class="notice">Бронь отменена клиентом. Места возвращены в доступные.</div>`
+          : ""
+      }
+
+      <div class="booking-actions">
+        ${
+          booking.status === BOOKING_STATUSES.ACTIVE
+            ? `
+              <button
+                class="danger-button"
+                type="button"
+                data-cancel-booking-id="${booking.id}"
+                ${cancelAllowed ? "" : "disabled"}
+              >
+                Отменить бронь
+              </button>
+            `
+            : ""
+        }
+      </div>
+    </article>
+  `;
+}
+
+function handleCancelBooking(bookingId) {
+  const booking = state.bookings.find((item) => item.id === bookingId);
+
+  if (!booking) {
+    return;
+  }
+
+  if (!canCancelBooking(booking)) {
+    render();
+    return;
+  }
+
+  const confirmed = window.confirm(
+    "Отменить бронь? Места снова станут доступными для других клиентов."
+  );
+
+  if (!confirmed) {
+    return;
+  }
+
+  state.bookings = state.bookings.map((item) => {
+    if (item.id !== bookingId) {
+      return item;
+    }
+
+    return cancelBooking(item);
+  });
+
+  state.slots = state.slots.map((slot) => {
+    if (slot.id !== booking.slotId) {
+      return slot;
+    }
+
+    return restoreSlotAfterBookingCancel(slot, booking);
+  });
+
+  render();
 }
 
 function getSelectedSlot() {
